@@ -24,10 +24,30 @@ snapshot_tracked_files() {
   done | sort
 }
 
+# smthrs eval exits 5 when a suite is inconclusive (e.g. a judge could not
+# reach a verdict); that is a retry signal, not a failure. Retry a bounded
+# number of times before giving up.
+SMITHERS_EVAL_INCONCLUSIVE_EXIT=5
+SMITHERS_EVAL_MAX_ATTEMPTS=3
+
+run_smithers_eval_with_retry() {
+  local attempt rc
+  for ((attempt = 1; attempt <= SMITHERS_EVAL_MAX_ATTEMPTS; attempt++)); do
+    rc=0
+    "$@" || rc=$?
+    if [[ "$rc" -ne "$SMITHERS_EVAL_INCONCLUSIVE_EXIT" ]]; then
+      return "$rc"
+    fi
+    echo "smthrs eval was inconclusive (exit $rc), attempt $attempt/$SMITHERS_EVAL_MAX_ATTEMPTS" >&2
+  done
+  echo "smthrs eval stayed inconclusive after $SMITHERS_EVAL_MAX_ATTEMPTS attempts" >&2
+  return "$SMITHERS_EVAL_INCONCLUSIVE_EXIT"
+}
+
 run_smithers_eval_smoke() {
   local template="$SKILL_DIR/smithers-templates/better-beads-polish-graph.tsx"
   local eval_cases="$SKILL_DIR/smithers-templates/better-beads-polish-graph.eval.jsonl"
-  local tmp_root fake_bin target_repo calls_log before after stdout stderr
+  local tmp_root fake_bin target_repo calls_log before after stdout stderr inconclusive_marker
 
   if [[ ! -f "$template" ]]; then
     echo "missing Smithers workflow template: $template" >&2
@@ -43,6 +63,7 @@ run_smithers_eval_smoke() {
   fake_bin="$tmp_root/bin"
   target_repo="$tmp_root/repo"
   calls_log="$tmp_root/fake-bunx-calls.log"
+  inconclusive_marker="$tmp_root/eval-inconclusive-once"
   before="$tmp_root/tracked.before"
   after="$tmp_root/tracked.after"
   stdout="$tmp_root/eval.stdout"
@@ -66,6 +87,11 @@ case "\${1:-} \${2:-}" in
     esac
     test -f ".smithers/workflows/better-beads-polish-graph.tsx"
     test -f ".smithers/evals/better-beads-polish-graph.eval.jsonl"
+    if [[ ! -e "$inconclusive_marker" ]]; then
+      touch "$inconclusive_marker"
+      echo "fake inconclusive eval verdict" >&2
+      exit 5
+    fi
     printf '{"suite":"better-beads-polish-smoke","dry_run":true,"case_count":3}\n'
     ;;
   *)
@@ -76,14 +102,18 @@ esac
 EOF
   chmod +x "$fake_bin/bunx"
 
+  run_fake_eval() {
+    (
+      cd "$target_repo"
+      PATH="$fake_bin:/usr/bin:/bin" bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
+        --cases .smithers/evals/better-beads-polish-graph.eval.jsonl \
+        --suite better-beads-polish-smoke \
+        --dry-run
+    ) >"$stdout" 2>>"$stderr"
+  }
+
   snapshot_tracked_files >"$before"
-  (
-    cd "$target_repo"
-    PATH="$fake_bin:/usr/bin:/bin" bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
-      --cases .smithers/evals/better-beads-polish-graph.eval.jsonl \
-      --suite better-beads-polish-smoke \
-      --dry-run
-  ) >"$stdout" 2>"$stderr"
+  run_smithers_eval_with_retry run_fake_eval
   snapshot_tracked_files >"$after"
 
   if ! cmp -s "$before" "$after"; then
@@ -106,6 +136,9 @@ cases = [json.loads(line) for line in eval_cases.read_text(encoding="utf-8").spl
 assert payload["dry_run"] is True, payload
 assert payload["case_count"] == 3, payload
 assert "smthrs eval" in calls, calls
+# The fake bunx returns the inconclusive exit code (5) once; the harness must
+# retry, so exactly two eval invocations are recorded.
+assert calls.count("smthrs eval") == 2, calls
 assert "--dry-run" in calls, calls
 assert len(cases) == 3, cases
 for case in cases:

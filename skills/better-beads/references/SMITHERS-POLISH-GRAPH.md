@@ -114,6 +114,11 @@ bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
   --format json
 ```
 
+`smthrs eval` exits with code 5 when a suite is inconclusive (for example, a
+judge could not reach a verdict). Treat that as a retry signal rather than a
+failure; the packaged harness retries inconclusive runs up to three times
+before reporting exit 5.
+
 Evals are advisory and opt-in. They are not part of the default Better Beads dispatcher path, and Better Beads does not expose a `smithers eval-polish` command in v1.
 
 ## Authoring Triage Hint
