@@ -10,7 +10,7 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "smithers-orchestrator": "0.22.0",
+    "smthrs": "^0.33.0",
     "zod": "^4.4.3"
   }
 }

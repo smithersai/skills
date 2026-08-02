@@ -15,8 +15,8 @@ Source:
 - `reference-repos/smithers/packages/components/src/components/TaskProps.ts`
 
 ```tsx
-/** @jsxImportSource smithers-orchestrator */
-import { createSmithers } from "smithers-orchestrator";
+/** @jsxImportSource smthrs */
+import { createSmithers } from "smthrs";
 import { z } from "zod";
 
 const { smithers, outputs } = createSmithers({

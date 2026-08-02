@@ -1,6 +1,6 @@
-/** @jsxImportSource smithers-orchestrator */
-import { createSmithers, PiAgent } from "smithers-orchestrator";
-import { schemaAdherenceScorer } from "smithers-orchestrator/scorers";
+/** @jsxImportSource smthrs */
+import { createSmithers, PiAgent } from "smthrs";
+import { schemaAdherenceScorer } from "smthrs/scorers";
 import { z } from "zod/v4";
 
 const inputSchema = z.object({

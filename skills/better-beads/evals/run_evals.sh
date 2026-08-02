@@ -56,7 +56,7 @@ run_smithers_eval_smoke() {
 set -euo pipefail
 printf '%s\n' "\$*" >>"$calls_log"
 case "\${1:-} \${2:-}" in
-  "smithers-orchestrator eval")
+  "smthrs eval")
     case " \$* " in
       *" --dry-run "*) ;;
       *)
@@ -79,7 +79,7 @@ EOF
   snapshot_tracked_files >"$before"
   (
     cd "$target_repo"
-    PATH="$fake_bin:/usr/bin:/bin" bunx smithers-orchestrator eval .smithers/workflows/better-beads-polish-graph.tsx \
+    PATH="$fake_bin:/usr/bin:/bin" bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
       --cases .smithers/evals/better-beads-polish-graph.eval.jsonl \
       --suite better-beads-polish-smoke \
       --dry-run
@@ -105,7 +105,7 @@ calls = calls_path.read_text(encoding="utf-8")
 cases = [json.loads(line) for line in eval_cases.read_text(encoding="utf-8").splitlines() if line.strip()]
 assert payload["dry_run"] is True, payload
 assert payload["case_count"] == 3, payload
-assert "smithers-orchestrator eval" in calls, calls
+assert "smthrs eval" in calls, calls
 assert "--dry-run" in calls, calls
 assert len(cases) == 3, cases
 for case in cases:

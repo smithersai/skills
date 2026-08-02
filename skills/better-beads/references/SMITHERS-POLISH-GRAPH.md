@@ -44,19 +44,19 @@ If working from this source checkout instead of an installed skill package, copy
 skills/better-beads/smithers-templates/better-beads-polish-graph.tsx
 ```
 
-Do not run `bunx smithers-orchestrator init` from Better Beads. Smithers setup is an explicit operator action in the target repo.
+Do not run `bunx smthrs init` from Better Beads. Smithers setup is an explicit operator action in the target repo.
 
 ## Runtime
 
 The Better Beads wrapper uses this Smithers pattern after availability checks pass:
 
 ```bash
-bunx smithers-orchestrator up \
+bunx smthrs up \
   .smithers/workflows/better-beads-polish-graph.tsx \
   --run-id <run-id> \
   --input '<json>'
 
-bunx smithers-orchestrator output <run-id> synthesize-polish-plan --json
+bunx smthrs output <run-id> synthesize-polish-plan --json
 ```
 
 The stable final output node is:
@@ -72,7 +72,7 @@ The workflow result is a recommendation, not an applied graph mutation. Review a
 For a completed polish run, inspect Smithers scores directly:
 
 ```bash
-bunx smithers-orchestrator scores <run-id> --node synthesize-polish-plan
+bunx smthrs scores <run-id> --node synthesize-polish-plan
 ```
 
 Smithers judge scores are normalized from `0` to `1`. They are separate from the manual Better Beads rubric, which uses 0-3 scoring per dimension. Treat Smithers scores as advisory evidence alongside route, quality-gate, BV, and human review.
@@ -90,7 +90,7 @@ cp .agents/skills/better-beads/smithers-templates/better-beads-polish-graph.eval
 Dry-run the eval plan without executing model work:
 
 ```bash
-bunx smithers-orchestrator eval .smithers/workflows/better-beads-polish-graph.tsx \
+bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
   --cases .smithers/evals/better-beads-polish-graph.eval.jsonl \
   --suite better-beads-polish-smoke \
   --dry-run
@@ -106,7 +106,7 @@ skills/better-beads/evals/run_evals.sh smithers
 Run the optional live smoke suite:
 
 ```bash
-bunx smithers-orchestrator eval .smithers/workflows/better-beads-polish-graph.tsx \
+bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
   --cases .smithers/evals/better-beads-polish-graph.eval.jsonl \
   --suite better-beads-polish-smoke \
   --report .smithers/evals/better-beads-polish-smoke.json \

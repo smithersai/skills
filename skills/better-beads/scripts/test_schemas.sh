@@ -558,20 +558,20 @@ PY
 set -euo pipefail
 printf '%s\n' "\$*" >>"$calls_log"
 case "\${1:-} \${2:-}" in
-  "smithers-orchestrator up")
+  "smthrs up")
     exit 0
     ;;
-  "smithers-orchestrator output")
+  "smthrs output")
     cat <<'JSON'
 {"output":{"verdict":"ready","summary":"Fake Smithers says graph is ready.","recommended_mutations":[],"ready_frontier":["42"],"blocked_dispatch_reasons":[],"judge_scores":{"behavior_contract_quality":0.9,"implementation_fungibility":0.9,"dependency_correctness":0.9,"reviewability":0.9,"dispatch_readiness":0.9}}}
 JSON
     ;;
-  "smithers-orchestrator inspect")
+  "smthrs inspect")
     cat <<'JSON'
 {"status":"completed","nodes":{"synthesize-polish-plan":{"state":"completed"}}}
 JSON
     ;;
-  "smithers-orchestrator eval")
+  "smthrs eval")
     case " \$* " in
       *" --dry-run "*) ;;
       *)
@@ -583,7 +583,7 @@ JSON
     test -f ".smithers/evals/better-beads-polish-graph.eval.jsonl"
     printf '{"suite":"better-beads-polish-smoke","dry_run":true,"case_count":3}\n'
     ;;
-  "smithers-orchestrator scores")
+  "smthrs scores")
     printf invoked >"$scores_marker"
     exit 99
     ;;
@@ -619,9 +619,9 @@ assert payload["smithers"]["inspect"]["exit_code"] == 0, payload
 assert payload["smithers"]["output"]["parse_error"] is None, payload
 assert payload["scores_command"], payload
 assert "scores" not in calls, calls
-assert "smithers-orchestrator up" in calls, calls
-assert "smithers-orchestrator output" in calls, calls
-assert "smithers-orchestrator inspect" in calls, calls
+assert "smthrs up" in calls, calls
+assert "smthrs output" in calls, calls
+assert "smthrs inspect" in calls, calls
 PY
   mkdir -p "$repo/.smithers/evals"
   cp "$SCRIPT_DIR/../smithers-templates/better-beads-polish-graph.eval.jsonl" "$repo/.smithers/evals/better-beads-polish-graph.eval.jsonl"
@@ -629,7 +629,7 @@ PY
   eval_stderr="$TMP_ROOT/smithers-polish-eval-dry-run.stderr"
   (
     cd "$repo"
-    PATH="$fake_bun_bin:/usr/bin:/bin" bunx smithers-orchestrator eval .smithers/workflows/better-beads-polish-graph.tsx \
+    PATH="$fake_bun_bin:/usr/bin:/bin" bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
       --cases .smithers/evals/better-beads-polish-graph.eval.jsonl \
       --suite better-beads-polish-smoke \
       --dry-run
@@ -644,7 +644,7 @@ calls = Path(sys.argv[2]).read_text(encoding="utf-8")
 cases = [json.loads(line) for line in Path(sys.argv[3]).read_text(encoding="utf-8").splitlines() if line.strip()]
 assert payload["dry_run"] is True, payload
 assert payload["case_count"] == 3, payload
-assert "smithers-orchestrator eval" in calls, calls
+assert "smthrs eval" in calls, calls
 assert "--dry-run" in calls, calls
 assert len(cases) == 3, cases
 assert {"id", "input", "expected", "annotations"} <= set(cases[0]), cases[0]

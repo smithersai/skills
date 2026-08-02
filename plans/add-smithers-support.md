@@ -37,7 +37,7 @@ Do not make Smithers required.
 
 Do not run Smithers from `authoring-triage`.
 
-Do not run `bunx smithers-orchestrator init`.
+Do not run `bunx smthrs init`.
 
 Do not auto-install Bun, Smithers, or dependencies.
 
@@ -178,22 +178,22 @@ It should:
 2. Run the same availability checks as `smithers check`.
 3. If unavailable, return a valid JSON envelope with `available: false`.
 4. If available, collect local Better Beads inspection data.
-5. Run the Smithers workflow with `bunx smithers-orchestrator up`.
+5. Run the Smithers workflow with `bunx smthrs up`.
 6. Fetch the explicit final node output with:
 
 ```bash
-bunx smithers-orchestrator output "$run_id" synthesize-polish-plan --json
+bunx smthrs output "$run_id" synthesize-polish-plan --json
 ```
 
 7. Optionally run:
 
 ```bash
-bunx smithers-orchestrator inspect "$run_id" --format json
+bunx smthrs inspect "$run_id" --format json
 ```
 
 8. Return local inspection, command statuses, parsed output, and any errors.
 
-Smithers docs say `bunx smithers-orchestrator` is the standard invocation form, `up` starts/resumes workflow execution and accepts `--run-id` / `--input`, `--input` is capped at 1 MiB, and `output <runId> <nodeId>` prints a node output row with JSON enabled by default. ([Smithers][3]) ([Smithers][3]) ([Smithers][3])
+Smithers docs say `bunx smthrs` is the standard invocation form, `up` starts/resumes workflow execution and accepts `--run-id` / `--input`, `--input` is capped at 1 MiB, and `output <runId> <nodeId>` prints a node output row with JSON enabled by default. ([Smithers][3]) ([Smithers][3]) ([Smithers][3])
 
 The final node id is:
 
@@ -210,7 +210,7 @@ This node id must be explicitly defined in the workflow template.
 Use:
 
 ```bash
-bunx smithers-orchestrator up \
+bunx smthrs up \
   .smithers/workflows/better-beads-polish-graph.tsx \
   --run-id "$run_id" \
   --input "$input_json"
@@ -219,7 +219,7 @@ bunx smithers-orchestrator up \
 Then:
 
 ```bash
-bunx smithers-orchestrator output "$run_id" synthesize-polish-plan --json
+bunx smthrs output "$run_id" synthesize-polish-plan --json
 ```
 
 Do not use `up --format json`.
@@ -349,9 +349,9 @@ Success:
   "repo": "/absolute/repo/path",
   "workflow_path": ".smithers/workflows/better-beads-polish-graph.tsx",
   "run_id": "better-beads-polish-graph-20260608-120102-a1b2c3",
-  "inspect_command": "bunx smithers-orchestrator inspect better-beads-polish-graph-20260608-120102-a1b2c3 --format json",
-  "output_command": "bunx smithers-orchestrator output better-beads-polish-graph-20260608-120102-a1b2c3 synthesize-polish-plan --json",
-  "scores_command": "bunx smithers-orchestrator scores better-beads-polish-graph-20260608-120102-a1b2c3 --node synthesize-polish-plan",
+  "inspect_command": "bunx smthrs inspect better-beads-polish-graph-20260608-120102-a1b2c3 --format json",
+  "output_command": "bunx smthrs output better-beads-polish-graph-20260608-120102-a1b2c3 synthesize-polish-plan --json",
+  "scores_command": "bunx smthrs scores better-beads-polish-graph-20260608-120102-a1b2c3 --node synthesize-polish-plan",
   "local_inspection": {
     "authoring_triage": {},
     "gate_loop": {},
@@ -359,20 +359,20 @@ Success:
   },
   "smithers": {
     "up": {
-      "command": ["bunx", "smithers-orchestrator", "up", ".smithers/workflows/better-beads-polish-graph.tsx", "--run-id", "better-beads-polish-graph-20260608-120102-a1b2c3", "--input", "<redacted-or-shortened-json>"],
+      "command": ["bunx", "smthrs", "up", ".smithers/workflows/better-beads-polish-graph.tsx", "--run-id", "better-beads-polish-graph-20260608-120102-a1b2c3", "--input", "<redacted-or-shortened-json>"],
       "exit_code": 0,
       "stdout_bytes": 0,
       "stderr": ""
     },
     "output": {
-      "command": ["bunx", "smithers-orchestrator", "output", "better-beads-polish-graph-20260608-120102-a1b2c3", "synthesize-polish-plan", "--json"],
+      "command": ["bunx", "smthrs", "output", "better-beads-polish-graph-20260608-120102-a1b2c3", "synthesize-polish-plan", "--json"],
       "exit_code": 0,
       "stdout_json": {},
       "stderr": "",
       "parse_error": null
     },
     "inspect": {
-      "command": ["bunx", "smithers-orchestrator", "inspect", "better-beads-polish-graph-20260608-120102-a1b2c3", "--format", "json"],
+      "command": ["bunx", "smthrs", "inspect", "better-beads-polish-graph-20260608-120102-a1b2c3", "--format", "json"],
       "exit_code": 0,
       "stdout_json": {},
       "stderr": "",
@@ -462,10 +462,10 @@ synthesize-polish-plan
 The template should import the schema scorer:
 
 ```ts
-import { schemaAdherenceScorer } from "smithers-orchestrator/scorers";
+import { schemaAdherenceScorer } from "smthrs/scorers";
 ```
 
-Smithers docs show `schemaAdherenceScorer` imported from `smithers-orchestrator/scorers` and attached through a `scorers` prop; scorers run after completion and do not block workflow execution. ([Smithers][1])
+Smithers docs show `schemaAdherenceScorer` imported from `smthrs/scorers` and attached through a `scorers` prop; scorers run after completion and do not block workflow execution. ([Smithers][1])
 
 ### Required Zod schemas
 
@@ -673,7 +673,7 @@ cp .agents/skills/better-beads/smithers-templates/better-beads-polish-graph.eval
 Dry-run:
 
 ```bash
-bunx smithers-orchestrator eval .smithers/workflows/better-beads-polish-graph.tsx \
+bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
   --cases .smithers/evals/better-beads-polish-graph.eval.jsonl \
   --suite better-beads-polish-smoke \
   --dry-run
@@ -682,7 +682,7 @@ bunx smithers-orchestrator eval .smithers/workflows/better-beads-polish-graph.ts
 Live optional run:
 
 ```bash
-bunx smithers-orchestrator eval .smithers/workflows/better-beads-polish-graph.tsx \
+bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
   --cases .smithers/evals/better-beads-polish-graph.eval.jsonl \
   --suite better-beads-polish-smoke \
   --report .smithers/evals/better-beads-polish-smoke.json \
@@ -693,7 +693,7 @@ bunx smithers-orchestrator eval .smithers/workflows/better-beads-polish-graph.ts
 Scores for a completed polish run:
 
 ```bash
-bunx smithers-orchestrator scores <run-id> --node synthesize-polish-plan
+bunx smthrs scores <run-id> --node synthesize-polish-plan
 ```
 
 Document that evals are **advisory** and **not part of the default Better Beads path**.
@@ -796,8 +796,8 @@ cp .agents/skills/better-beads/smithers-templates/better-beads-polish-graph.tsx 
 Runtime pattern:
 
 ```bash
-bunx smithers-orchestrator up .smithers/workflows/better-beads-polish-graph.tsx --run-id <run-id> --input '<json>'
-bunx smithers-orchestrator output <run-id> synthesize-polish-plan --json
+bunx smthrs up .smithers/workflows/better-beads-polish-graph.tsx --run-id <run-id> --input '<json>'
+bunx smthrs output <run-id> synthesize-polish-plan --json
 ```
 
 Stable output node:
@@ -807,7 +807,7 @@ Stable output node:
 Scores:
 
 ```bash
-bunx smithers-orchestrator scores <run-id> --node synthesize-polish-plan
+bunx smthrs scores <run-id> --node synthesize-polish-plan
 ```
 
 Score scale:
@@ -822,7 +822,7 @@ mkdir -p .smithers/evals
 cp .agents/skills/better-beads/smithers-templates/better-beads-polish-graph.eval.jsonl \
   .smithers/evals/better-beads-polish-graph.eval.jsonl
 
-bunx smithers-orchestrator eval .smithers/workflows/better-beads-polish-graph.tsx \
+bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
   --cases .smithers/evals/better-beads-polish-graph.eval.jsonl \
   --suite better-beads-polish-smoke \
   --dry-run
@@ -878,7 +878,7 @@ Generate schema-test payloads dynamically by running the actual commands against
 Fake `bunx` should handle:
 
 ```bash
-bunx smithers-orchestrator up .smithers/workflows/better-beads-polish-graph.tsx --run-id <id> --input <json>
+bunx smthrs up .smithers/workflows/better-beads-polish-graph.tsx --run-id <id> --input <json>
 ```
 
 Return exit `0`.
@@ -886,7 +886,7 @@ Return exit `0`.
 It should handle:
 
 ```bash
-bunx smithers-orchestrator output <run-id> synthesize-polish-plan --json
+bunx smthrs output <run-id> synthesize-polish-plan --json
 ```
 
 Return a row-shaped wrapper so the extractor is tested:
@@ -915,7 +915,7 @@ Return a row-shaped wrapper so the extractor is tested:
 It should handle:
 
 ```bash
-bunx smithers-orchestrator inspect <run-id> --format json
+bunx smthrs inspect <run-id> --format json
 ```
 
 Return:
@@ -948,7 +948,7 @@ Add a test helper that directly invokes the documented Smithers eval dry-run com
 Fake `bunx` should handle:
 
 ```bash
-bunx smithers-orchestrator eval .smithers/workflows/better-beads-polish-graph.tsx \
+bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
   --cases .smithers/evals/better-beads-polish-graph.eval.jsonl \
   --suite better-beads-polish-smoke \
   --dry-run
@@ -1053,7 +1053,7 @@ cp /path/to/skills/skills/better-beads/smithers-templates/better-beads-polish-gr
 /path/to/skills/skills/better-beads/scripts/better-beads smithers check --json
 /path/to/skills/skills/better-beads/scripts/better-beads smithers polish-graph --json
 
-bunx smithers-orchestrator eval .smithers/workflows/better-beads-polish-graph.tsx \
+bunx smthrs eval .smithers/workflows/better-beads-polish-graph.tsx \
   --cases .smithers/evals/better-beads-polish-graph.eval.jsonl \
   --suite better-beads-polish-smoke \
   --dry-run

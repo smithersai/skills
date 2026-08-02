@@ -1294,12 +1294,12 @@ base_payload["local_inspection"] = local_inspection
 run_hash = hashlib.sha256(input_json.encode()).hexdigest()[:8]
 timestamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
 run_id = f"better-beads-polish-graph-{timestamp}-{run_hash}"
-output_command = ["bunx", "smithers-orchestrator", "output", run_id, "synthesize-polish-plan", "--json"]
-inspect_command = ["bunx", "smithers-orchestrator", "inspect", run_id, "--format", "json"]
-scores_command = ["bunx", "smithers-orchestrator", "scores", run_id, "--node", "synthesize-polish-plan"]
+output_command = ["bunx", "smthrs", "output", run_id, "synthesize-polish-plan", "--json"]
+inspect_command = ["bunx", "smthrs", "inspect", run_id, "--format", "json"]
+scores_command = ["bunx", "smthrs", "scores", run_id, "--node", "synthesize-polish-plan"]
 up_display_command = [
     "bunx",
-    "smithers-orchestrator",
+    "smthrs",
     "up",
     workflow_arg,
     "--run-id",
@@ -1309,7 +1309,7 @@ up_display_command = [
 ]
 up_actual_command = [
     "bunx",
-    "smithers-orchestrator",
+    "smthrs",
     "up",
     workflow_arg,
     "--run-id",
