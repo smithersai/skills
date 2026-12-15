@@ -397,7 +397,7 @@ Success:
 }
 ```
 
-`score_command` is advisory only. Do not run it inside the wrapper in v1. Smithers docs expose `scores <runId>` for scorer results, and also allow filtering by node. ([Smithers][3])
+`scores_command` is advisory only. Do not run it inside the wrapper in v1. Smithers docs expose `scores <runId>` for scorer results, and also allow filtering by node. ([Smithers][3])
 
 Judge scores are normalized **0–1**, intentionally different from the manual Better Beads rubric’s 0–3 per-dimension scoring. Document this in the schema and `SMITHERS-POLISH-GRAPH.md`.
 
